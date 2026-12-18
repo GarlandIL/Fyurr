@@ -6,7 +6,6 @@ from app.extensions import db
 
 
 def utcnow() -> datetime:
-    """Return timezone-naive UTC datetime for consistent SQLite/PostgreSQL comparisons."""
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 

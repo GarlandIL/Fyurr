@@ -16,7 +16,6 @@ shows_bp = Blueprint("shows", __name__, url_prefix="/shows")
 
 
 def _find_booking_conflict(artist_id: int, venue_id: int, start_time, duration_minutes: int):
-    """Check if either the artist or venue already has an overlapping show."""
     new_end = start_time + timedelta(minutes=duration_minutes)
     window_start = start_time - timedelta(hours=12)
     window_end = new_end + timedelta(hours=12)
@@ -172,7 +171,6 @@ def create_show():
         db.session.rollback()
         return jsonify({"error": "database_error", "message": "Could not book show."}), 500
 
-    # Reload with relationships for complete response
     created = (
         db.session.query(Show)
         .options(joinedload(Show.artist), joinedload(Show.venue))

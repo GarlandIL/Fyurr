@@ -7,13 +7,11 @@ def test_list_and_filter_venues(seeded_app):
     assert body["pagination"]["total"] == 6
     assert len(body["areas"]) > 0
 
-    # Search by city, state format
     sf = client.get("/api/v1/venues?q=San+Francisco,+CA")
     assert sf.status_code == 200
     assert sf.get_json()["pagination"]["total"] == 1
     assert sf.get_json()["items"][0]["name"] == "The Velvet Echo"
 
-    # Filter by genre & seeking
     jazz = client.get("/api/v1/venues?genre=Jazz&seeking=true")
     assert jazz.status_code == 200
     assert jazz.get_json()["pagination"]["total"] == 1
@@ -22,11 +20,9 @@ def test_list_and_filter_venues(seeded_app):
 def test_venue_crud_and_ownership(seeded_app, demo_headers):
     client = seeded_app.test_client()
 
-    # Unauthenticated creation blocked
     unauth = client.post("/api/v1/venues", json={"name": "No Auth"})
     assert unauth.status_code == 401
 
-    # Validation error returns field details
     bad = client.post(
         "/api/v1/venues",
         headers=demo_headers,
@@ -35,7 +31,6 @@ def test_venue_crud_and_ownership(seeded_app, demo_headers):
     assert bad.status_code == 400
     assert "details" in bad.get_json()
 
-    # Create valid venue
     created = client.post(
         "/api/v1/venues",
         headers=demo_headers,
@@ -54,13 +49,11 @@ def test_venue_crud_and_ownership(seeded_app, demo_headers):
     assert created.status_code == 201
     venue_id = created.get_json()["venue"]["id"]
 
-    # Detail view includes upcoming/past arrays
     detail = client.get(f"/api/v1/venues/{venue_id}")
     assert detail.status_code == 200
     assert detail.get_json()["venue"]["name"] == "Echo Chamber Club"
     assert detail.get_json()["venue"]["upcoming_shows"] == []
 
-    # Different user cannot edit or delete someone else's venue
     other = client.post(
         "/api/v1/auth/register",
         json={"name": "Other User", "email": "other@example.com", "password": "Password123!"},
@@ -73,7 +66,6 @@ def test_venue_crud_and_ownership(seeded_app, demo_headers):
     )
     assert forbidden.status_code == 403
 
-    # Owner can update
     updated = client.patch(
         f"/api/v1/venues/{venue_id}",
         headers=demo_headers,
@@ -83,7 +75,6 @@ def test_venue_crud_and_ownership(seeded_app, demo_headers):
     assert updated.get_json()["venue"]["name"] == "Echo Chamber Live"
     assert updated.get_json()["venue"]["seeking_talent"] is False
 
-    # Owner can delete
     deleted = client.delete(f"/api/v1/venues/{venue_id}", headers=demo_headers)
     assert deleted.status_code == 200
     assert client.get(f"/api/v1/venues/{venue_id}").status_code == 404

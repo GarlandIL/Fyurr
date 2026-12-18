@@ -77,7 +77,6 @@ def list_venues():
     else:
         query = query.order_by(Venue.created_at.desc(), Venue.id.desc())
 
-    # Filter genre in Python after SQL filters for cross-DB (PostgreSQL JSON / SQLite JSON) parity
     all_matches = query.all()
     if genre:
         genre_lower = genre.lower()
@@ -93,7 +92,6 @@ def list_venues():
     counts = _upcoming_counts_for_venues([v.id for v in page_items])
     serialized = [v.to_summary_dict(upcoming_shows_count=counts.get(v.id, 0)) for v in page_items]
 
-    # Grouped city/state breakdown for "Group by City" view
     areas_map: dict[tuple[str, str], list[dict]] = {}
     for item in serialized:
         key = (item["city"], item["state"])

@@ -53,7 +53,6 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-gallery-border bg-gallery-bg/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Left-Anchored Gallery Index: Brand + Hairline + Primary Links */}
         <div className="flex items-center gap-6">
           <Link
             href="/"
@@ -99,9 +98,6 @@ export function Navbar() {
           </nav>
         </div>
 
-        {/* Wide Gallery Negative Space in the Middle */}
-
-        {/* Right Action Rail */}
         <div className="hidden items-center gap-5 md:flex">
           {searchOpen ? (
             <form onSubmit={handleSearch} className="flex items-center">
@@ -167,7 +163,6 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Menu Trigger */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}

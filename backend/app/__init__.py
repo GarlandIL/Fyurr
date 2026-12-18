@@ -100,7 +100,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
     @app.cli.command("seed")
     def seed_command():
-        """Seed the database with realistic demo venues, artists, and shows."""
+        """Seed sample venues, artists, and shows."""
         from app.seed import seed_database
 
         result = seed_database()

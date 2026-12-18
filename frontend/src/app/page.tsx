@@ -58,7 +58,6 @@ export default function HomePage() {
 
   const activeTabObj = CITY_TABS.find((t) => t.key === activeCity) ?? CITY_TABS[0];
 
-  // Map artist genres by id so show cards display authentic uppercase genre pills
   const artistGenresMap = useMemo(() => {
     const map = new Map<number, string[]>();
     (artistsQuery.data?.items ?? []).forEach((a) => map.set(a.id, a.genres));
@@ -83,7 +82,6 @@ export default function HomePage() {
     return items.filter((a) => a.city.toLowerCase() === activeTabObj.match.toLowerCase());
   }, [artistsQuery.data, activeTabObj]);
 
-  // Dynamically pull photos from active city listings when available, falling back to curated concert shots
   const leftPhoto = filteredArtists[0]?.image_link || COLLAGE_PHOTOS.left;
   const centerPhoto = filteredVenues[0]?.image_link || COLLAGE_PHOTOS.center;
   const rightPhoto =
@@ -93,11 +91,8 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Overlapping 3-Photo Concert Collage Hero + Cutout Headline */}
       <section className="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-12 lg:px-8">
-        {/* Desktop / Tablet Overlapping Collage */}
         <div className="relative mx-auto hidden h-[390px] w-full md:block lg:h-[430px]">
-          {/* Photo 1: Top-Left Stage Performer */}
           <div className="absolute left-0 top-0 z-10 h-[66%] w-[41%] overflow-hidden bg-gallery-subtle">
             <FallbackImage
               src={leftPhoto}
@@ -107,7 +102,6 @@ export default function HomePage() {
             />
           </div>
 
-          {/* Photo 3: Right Festival / Venue Stage (extends lower) */}
           <div className="absolute bottom-0 right-0 top-[2%] z-10 w-[37%] overflow-hidden bg-gallery-subtle">
             <FallbackImage
               src={rightPhoto}
@@ -117,7 +111,6 @@ export default function HomePage() {
             />
           </div>
 
-          {/* Photo 2: Center Overlapping Concert Crowd */}
           <div className="absolute left-[33%] top-[14%] z-20 h-[72%] w-[40%] overflow-hidden bg-gallery-ink shadow-[0_18px_40px_rgba(0,0,0,0.22)]">
             <FallbackImage
               src={centerPhoto}
@@ -127,7 +120,6 @@ export default function HomePage() {
             />
           </div>
 
-          {/* Signature Cutout Headline Block notched cleanly into bottom-left */}
           <div className="absolute bottom-0 left-0 z-30 bg-gallery-bg pb-1 pr-8 pt-5 lg:pr-10 lg:pt-6">
             <h1 className="font-display text-4xl font-extrabold uppercase leading-[0.98] tracking-[-0.03em] text-gallery-ink lg:text-[46px]">
               Discover Live Music
@@ -137,7 +129,6 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Mobile Responsive Collage */}
         <div className="md:hidden">
           <div className="grid grid-cols-12 gap-2">
             <div className="col-span-7 aspect-[4/3] overflow-hidden bg-gallery-subtle">
@@ -165,7 +156,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Full-Width Horizontal City Tab Strip */}
       <div className="border-y border-gallery-border bg-white">
         <div
           className="mx-auto flex max-w-6xl items-center overflow-x-auto px-4 sm:px-6 lg:px-8"
@@ -200,7 +190,6 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Main Gallery Discovery Content */}
       <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
         {isError && (
           <div className="mb-8 border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -210,7 +199,6 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* Primary 3-Column Photo-First Live Shows Grid */}
         <section>
           <div className="mb-6 flex items-baseline justify-between gap-4">
             <h2 className="font-display text-xs font-bold uppercase tracking-[0.12em] text-gallery-muted">
@@ -288,7 +276,6 @@ export default function HomePage() {
           )}
         </section>
 
-        {/* Venues Discovery Row */}
         <section className="mt-20 border-t border-gallery-border pt-12">
           <div className="mb-6 flex items-baseline justify-between gap-4">
             <h2 className="font-display text-xs font-bold uppercase tracking-[0.12em] text-gallery-muted">
@@ -317,7 +304,6 @@ export default function HomePage() {
           )}
         </section>
 
-        {/* Artists Discovery Row */}
         <section className="mt-20 border-t border-gallery-border pt-12">
           <div className="mb-6 flex items-baseline justify-between gap-4">
             <h2 className="font-display text-xs font-bold uppercase tracking-[0.12em] text-gallery-muted">

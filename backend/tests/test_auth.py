@@ -24,7 +24,6 @@ def test_register_login_and_me(client):
     assert data["user"]["email"] == "jordan@example.com"
     assert "access_token" in data
 
-    # Duplicate email returns 409
     dup = client.post(
         "/api/v1/auth/register",
         json={
@@ -35,7 +34,6 @@ def test_register_login_and_me(client):
     )
     assert dup.status_code == 409
 
-    # Login works
     login = client.post(
         "/api/v1/auth/login",
         json={"email": "jordan@example.com", "password": "StrongPassword123!"},
@@ -43,7 +41,6 @@ def test_register_login_and_me(client):
     assert login.status_code == 200
     token = login.get_json()["access_token"]
 
-    # /me returns authenticated user
     me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert me.status_code == 200
     assert me.get_json()["user"]["name"] == "Jordan Miles"

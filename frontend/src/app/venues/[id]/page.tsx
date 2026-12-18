@@ -186,7 +186,6 @@ export default function VenueDetailPage() {
         </div>
       </div>
 
-      {/* Shows section */}
       <section className="mt-16">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gallery-border pb-4">
           <div className="flex gap-2" role="tablist" aria-label="Venue shows">

@@ -20,8 +20,8 @@ const archivo = Archivo({
 
 export const metadata: Metadata = {
   title: {
-    default: "StageBook — Live Music Discovery & Venue Booking",
-    template: "%s — StageBook",
+    default: "StageBook | Live Music Discovery & Venue Booking",
+    template: "%s | StageBook",
   },
   description:
     "Discover live music venues, explore touring artists by city, and book conflict-free shows.",

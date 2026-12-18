@@ -77,7 +77,6 @@ function VenuesDirectoryContent() {
         </Link>
       </div>
 
-      {/* Filters Bar */}
       <div className="mt-7 flex flex-col gap-3 rounded-2xl border border-gallery-border bg-white p-3.5 shadow-sm lg:flex-row lg:items-center">
         <input
           type="search"
@@ -145,7 +144,6 @@ function VenuesDirectoryContent() {
         </div>
       </div>
 
-      {/* Results count */}
       <div className="mt-5 flex items-center justify-between text-xs font-medium text-gallery-faint">
         <span>
           {isLoading

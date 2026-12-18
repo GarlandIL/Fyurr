@@ -91,10 +91,8 @@ function buildQuery(params: Record<string, string | number | boolean | undefined
 }
 
 export const api = {
-  // Dashboard
   getDashboard: () => request<DashboardResponse>("/dashboard"),
 
-  // Auth
   login: (email: string, password: string) =>
     request<AuthResponse>("/auth/login", {
       method: "POST",
@@ -111,7 +109,6 @@ export const api = {
     }),
   getMe: () => request<{ user: User }>("/auth/me"),
 
-  // Venues
   listVenues: (params: {
     q?: string;
     genre?: string;
@@ -140,7 +137,6 @@ export const api = {
       method: "DELETE",
     }),
 
-  // Artists
   listArtists: (params: {
     q?: string;
     genre?: string;
@@ -169,7 +165,6 @@ export const api = {
       method: "DELETE",
     }),
 
-  // Shows
   listShows: (params: {
     status?: "upcoming" | "past" | "all";
     q?: string;

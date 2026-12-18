@@ -76,7 +76,6 @@ function ArtistsDirectoryContent() {
         </Link>
       </div>
 
-      {/* Filters Bar */}
       <div className="mt-7 flex flex-col gap-3 rounded-2xl border border-gallery-border bg-white p-3.5 shadow-sm lg:flex-row lg:items-center">
         <input
           type="search"

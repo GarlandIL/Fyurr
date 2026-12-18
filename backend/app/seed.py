@@ -6,7 +6,6 @@ from app.routes.auth import get_or_create_demo_user
 
 
 def seed_database() -> dict:
-    """Idempotently populate StageBook with curated demo data."""
     demo_user = get_or_create_demo_user()
 
     if db.session.query(Venue).count() > 0:
@@ -176,7 +175,6 @@ def seed_database() -> dict:
     db.session.flush()
 
     shows_spec = [
-        # Upcoming shows
         (artists[0], venues[0], now + timedelta(days=3, hours=2), 120, "Opening night jazz & brass residency"),
         (artists[2], venues[1], now + timedelta(days=5, hours=3), 120, "Album preview live synth set"),
         (artists[1], venues[2], now + timedelta(days=8, hours=1), 90, "Intimate acoustic storytelling evening"),
@@ -184,7 +182,6 @@ def seed_database() -> dict:
         (artists[3], venues[4], now + timedelta(days=14, hours=2), 150, "Friday night southern blues-rock headline"),
         (artists[5], venues[5], now + timedelta(days=18, hours=3), 120, "Pacific Northwest indie bill"),
         (artists[0], venues[1], now + timedelta(days=24, hours=2), 120, "East Coast tour stop"),
-        # Past shows
         (artists[1], venues[0], now - timedelta(days=12, hours=2), 120, "Sold-out acoustic session"),
         (artists[3], venues[2], now - timedelta(days=25, hours=3), 120, "Spring roots festival warm-up"),
         (artists[2], venues[3], now - timedelta(days=40, hours=1), 90, "Electronic underground night"),

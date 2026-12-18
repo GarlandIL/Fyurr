@@ -47,14 +47,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = await api.register(name, email, password);
     setStoredToken(res.access_token);
     setUser(res.user);
-    toast.success(`Account created — welcome, ${res.user.name}!`);
+    toast.success(`Account created. Welcome, ${res.user.name}.`);
   }, []);
 
   const demoLogin = useCallback(async () => {
     const res = await api.demoLogin();
     setStoredToken(res.access_token);
     setUser(res.user);
-    toast.success("Signed in as Demo User — full booking & edit access unlocked");
+    toast.success(`Signed in as ${res.user.name}`);
   }, []);
 
   const logout = useCallback(() => {

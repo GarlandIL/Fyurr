@@ -1,52 +1,42 @@
-# StageBook — Live Music Venue & Artist Booking Platform
+# StageBook
 
-**StageBook** is a full-stack live music discovery and show booking application built with a **Next.js (App Router) + TypeScript + Tailwind CSS** frontend and a **Flask 3 + SQLAlchemy 2 + PostgreSQL** REST API.
+StageBook is a full-stack live music venue and artist booking platform built with Next.js (App Router), TypeScript, Tailwind CSS, Flask, SQLAlchemy, and PostgreSQL.
 
-It connects independent music venues and performing artists with URL-synced multi-facet discovery, conflict-aware show scheduling, ownership-based CRUD, and a one-click demo account for effortless exploration.
+## Features
 
----
+### Frontend
+- **Next.js App Router & TypeScript**: Typed API client, shared domain types, and Zod validation schemas.
+- **City & Multi-Facet Filtering**: Instant city tabs on the homepage, plus URL-synced search (name, city, or `"City, State"`), genre filtering, seeking-status toggles, and grid vs. city-grouped views.
+- **Data Fetching & Caching**: TanStack Query v5 for query caching, mutation invalidation, loading skeletons, and empty/error states.
+- **Forms & Validation**: React Hook Form + Zod client validation with server-side field error mapping, toggleable genre chips, artist/venue dropdowns for show booking, and confirmation dialogs.
 
-## Key Features
-
-### Frontend Engineering Highlights
-- **Next.js App Router + Strict TypeScript** — Strongly typed API contracts, Zod validation schemas, and modular component architecture.
-- **URL-Synced Multi-Facet Discovery** — Debounced search (by name, city, or `"City, State"`), genre filters, `"Currently Seeking"` toggles, and Grid vs. City-Grouped views synced directly to URL search params for bookmarkable, back-button-safe browsing.
-- **Server-State Management (TanStack Query v5)** — Cached queries, automatic invalidation on mutations, loading skeletons, and graceful error/empty states.
-- **Accessible Forms & UX** — React Hook Form + Zod client validation paired with server-side field error mapping, interactive keyboard-accessible genre chips, searchable artist/venue show booking selectors, confirmation dialogs, and a gallery-white music discovery design (`Archivo` + `Inter`).
-- **One-Click Demo Account** — Reviewers can sign into a pre-seeded demo account from `/login` to test creating, editing, booking, and deleting immediately.
-
-### Backend & Full-Stack Highlights
-- **Modular Flask 3 REST API (`/api/v1`)** — Application factory pattern, nested Blueprints, Pydantic v2 input validation, and structured JSON error responses.
-- **Double-Booking Conflict Detection** — `POST /api/v1/shows` verifies schedule overlaps across both the selected artist and venue and returns `409 Conflict` with details of the colliding show.
-- **Relational Schema & Query Optimization** — Indexed PostgreSQL tables (`users`, `venues`, `artists`, `shows`), Alembic/Flask-Migrate migrations, cascade deletes, and `GROUP BY` / `joinedload` queries to eliminate N+1 round trips.
-- **JWT Authentication & Ownership Authorization** — Secure password hashing (`werkzeug.security`), Bearer JWT sessions (`Flask-JWT-Extended`), and per-resource ownership checks.
-- **Automated Testing & CI** — Backend `pytest` integration tests, frontend `vitest` + React Testing Library component tests, Docker Compose local stack, and GitHub Actions CI.
-
----
+### Backend
+- **Flask 3 REST API (`/api/v1`)**: Application factory, nested Blueprints, Pydantic v2 validation, and consistent JSON error responses.
+- **Schedule Conflict Checks**: `POST /api/v1/shows` checks for overlapping bookings on both the artist and venue calendars and returns `409 Conflict` with the conflicting show details.
+- **Database & Migrations**: Indexed PostgreSQL tables (`users`, `venues`, `artists`, `shows`), Alembic migrations via Flask-Migrate, cascade deletes, and eager loading / SQL grouping to avoid N+1 queries.
+- **Authentication & Ownership**: Password hashing (`werkzeug.security`), JWT bearer auth (`Flask-JWT-Extended`), per-resource ownership checks, and a pre-seeded demo account on `/login`.
 
 ## Tech Stack
 
-| Layer | Technologies |
+| Layer | Stack |
 | :--- | :--- |
-| **Frontend** | Next.js 15 (App Router), React 19, TypeScript 5, Tailwind CSS, TanStack Query v5, React Hook Form, Zod, Lucide Icons, Sonner |
-| **Backend** | Python 3.12, Flask 3, SQLAlchemy 2, Flask-Migrate (Alembic), Flask-JWT-Extended, Pydantic v2, Gunicorn |
-| **Database** | PostgreSQL 16 (production / Docker), SQLite (zero-config local dev & in-memory testing) |
-| **Testing & DevOps** | Pytest, Ruff, Vitest, React Testing Library, Docker Compose, GitHub Actions |
-
----
+| Frontend | Next.js 15, React 19, TypeScript, Tailwind CSS, TanStack Query, React Hook Form, Zod, Sonner |
+| Backend | Python 3.12, Flask 3, SQLAlchemy 2, Flask-Migrate, Flask-JWT-Extended, Pydantic v2, Gunicorn |
+| Database | PostgreSQL 16 (production / Docker), SQLite (local dev fallback & tests) |
+| Testing & CI | Pytest, Ruff, Vitest, React Testing Library, Docker Compose, GitHub Actions |
 
 ## Quick Start
 
-### Option 1: Docker Compose (Recommended — Full Postgres + Flask + Next.js)
+### Docker Compose (PostgreSQL + Flask + Next.js)
 ```bash
 docker compose up --build
 ```
-- **Frontend:** http://localhost:3000
-- **API Health:** http://localhost:5000/api/v1/health
+- Frontend: http://localhost:3000
+- API health check: http://localhost:5000/api/v1/health
 
-### Option 2: Local Development
+### Local Development
 
-#### 1. Backend API
+#### Backend
 ```bash
 cd backend
 python -m venv .venv
@@ -54,85 +44,80 @@ python -m venv .venv
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 
-# Optional: copy .env.example to .env and set DATABASE_URL for PostgreSQL
-# (Without DATABASE_URL, a local SQLite database is initialized automatically.)
+# Optional: copy .env.example to .env and set DATABASE_URL for PostgreSQL.
+# Without DATABASE_URL, a local SQLite database is created automatically.
 flask --app wsgi.py db upgrade
 flask --app wsgi.py seed
 python wsgi.py
 ```
 
-#### 2. Frontend App
+#### Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Open http://localhost:3000 and visit **Sign in** (`/login`) to use the pre-seeded Demo Account or register your own account.
+Open http://localhost:3000 and visit `/login` to register an account or sign in with the demo account.
 
----
-
-## Running Tests & Quality Checks
+## Tests & Checks
 
 ```bash
-# Backend tests & linter
+# Backend
 cd backend
 pytest -v
 ruff check app tests wsgi.py
 
-# Frontend typecheck, tests & production build
+# Frontend
 cd frontend
 npm run typecheck
 npm test
 npm run build
 ```
 
----
-
-## API Overview (`/api/v1`)
+## API Endpoints (`/api/v1`)
 
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Public | API health check |
-| `GET` | `/dashboard` | Public | Aggregated platform stats, featured venues/artists, upcoming shows |
+| `GET` | `/health` | Public | Health check |
+| `GET` | `/dashboard` | Public | Platform counts, recent venues/artists, upcoming shows |
 | `POST` | `/auth/register` | Public | Register a new account |
 | `POST` | `/auth/login` | Public | Sign in and receive a JWT |
-| `POST` | `/auth/demo` | Public | One-click demo account login |
-| `GET` | `/auth/me` | JWT | Current authenticated user profile |
-| `GET` | `/venues` | Public | List/search/filter venues (`q`, `genre`, `seeking`, `sort`, `page`) |
-| `GET` | `/venues/:id` | Public | Venue profile with upcoming & past shows |
-| `POST` | `/venues` | JWT | Create a new venue |
+| `POST` | `/auth/demo` | Public | Sign into the demo account |
+| `GET` | `/auth/me` | JWT | Current authenticated user |
+| `GET` | `/venues` | Public | List and filter venues (`q`, `genre`, `seeking`, `sort`, `page`) |
+| `GET` | `/venues/:id` | Public | Venue details with upcoming and past shows |
+| `POST` | `/venues` | JWT | Create a venue |
 | `PATCH` | `/venues/:id` | Owner | Update a venue |
-| `DELETE` | `/venues/:id` | Owner | Delete a venue (cascades shows) |
-| `GET` | `/artists` | Public | List/search/filter artists |
-| `GET` | `/artists/:id` | Public | Artist profile with upcoming & past shows |
-| `POST` | `/artists` | JWT | Create a new artist |
+| `DELETE` | `/venues/:id` | Owner | Delete a venue |
+| `GET` | `/artists` | Public | List and filter artists |
+| `GET` | `/artists/:id` | Public | Artist details with upcoming and past shows |
+| `POST` | `/artists` | JWT | Create an artist |
 | `PATCH` | `/artists/:id` | Owner | Update an artist |
-| `DELETE` | `/artists/:id` | Owner | Delete an artist (cascades shows) |
+| `DELETE` | `/artists/:id` | Owner | Delete an artist |
 | `GET` | `/shows` | Public | List shows (`status=upcoming\|past\|all`, `q`) |
-| `POST` | `/shows` | JWT | Book a show (returns `409` on artist/venue schedule conflict) |
-| `DELETE` | `/shows/:id` | Owner | Cancel a show booking |
-
----
+| `POST` | `/shows` | JWT | Book a show (`409` on artist or venue schedule conflict) |
+| `DELETE` | `/shows/:id` | Owner | Cancel a show |
 
 ## Project Structure
 
 ```text
 ├── backend/
 │   ├── app/
-│   │   ├── routes/         # Modular Flask Blueprints (auth, venues, artists, shows, dashboard)
-│   │   ├── config.py       # Env-driven Dev / Test / Prod configs
-│   │   ├── models.py       # SQLAlchemy 2 models with indexes & cascades
-│   │   ├── schemas.py      # Pydantic v2 validators & error formatting
-│   │   └── seed.py         # Idempotent curated seed dataset
-│   ├── migrations/         # Alembic database migrations
-│   └── tests/              # Pytest API integration test suite
+│   │   ├── routes/
+│   │   ├── config.py
+│   │   ├── models.py
+│   │   ├── schemas.py
+│   │   └── seed.py
+│   ├── migrations/
+│   └── tests/
 ├── frontend/
 │   ├── src/
-│   │   ├── app/            # Next.js App Router pages (dashboard, venues, artists, shows, login)
-│   │   ├── components/     # Reusable accessible UI, layout, cards & forms
-│   │   ├── lib/            # Typed API client, AuthContext, Zod validators, formatting utils
-│   │   └── types/          # Shared TypeScript domain interfaces
-│   └── __tests__/          # Vitest + React Testing Library tests
+│   │   ├── app/
+│   │   ├── components/
+│   │   ├── lib/
+│   │   └── types/
+│   └── __tests__/
 ├── .github/workflows/ci.yml
-└── docker-compose.yml
+├── docker-compose.yml
+└── render.yaml
 ```

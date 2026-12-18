@@ -43,7 +43,6 @@ def test_book_show_and_prevent_double_booking(seeded_app, demo_headers):
     assert first.status_code == 201
     show_id = first.get_json()["show"]["id"]
 
-    # Same artist overlapping at a different venue -> 409 Conflict
     artist_conflict = client.post(
         "/api/v1/shows",
         headers=demo_headers,
@@ -57,7 +56,6 @@ def test_book_show_and_prevent_double_booking(seeded_app, demo_headers):
     assert artist_conflict.status_code == 409
     assert artist_conflict.get_json()["error"] == "booking_conflict"
 
-    # Different artist overlapping at the same venue -> 409 Conflict
     venue_conflict = client.post(
         "/api/v1/shows",
         headers=demo_headers,
@@ -71,6 +69,5 @@ def test_book_show_and_prevent_double_booking(seeded_app, demo_headers):
     assert venue_conflict.status_code == 409
     assert venue_conflict.get_json()["error"] == "booking_conflict"
 
-    # Cancel the show
     cancelled = client.delete(f"/api/v1/shows/{show_id}", headers=demo_headers)
     assert cancelled.status_code == 200
