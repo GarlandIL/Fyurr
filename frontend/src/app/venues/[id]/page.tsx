@@ -1,0 +1,268 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+import { formatShowDate } from "@/lib/constants";
+import { FallbackImage } from "@/components/ui/FallbackImage";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+
+export default function VenueDetailPage() {
+  const params = useParams<{ id: string }>();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["venue", params.id],
+    queryFn: () => api.getVenue(params.id),
+  });
+
+  const venue = data?.venue;
+  const canManage = Boolean(user && venue && (venue.owner_id === null || venue.owner_id === user.id));
+
+  const handleDelete = async () => {
+    if (!venue) return;
+    try {
+      setDeleting(true);
+      await api.deleteVenue(venue.id);
+      await queryClient.invalidateQueries({ queryKey: ["venues"] });
+      await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success(`Deleted "${venue.name}"`);
+      router.push("/venues");
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Could not delete venue");
+    } finally {
+      setDeleting(false);
+      setConfirmOpen(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="h-80 animate-pulse rounded-2xl bg-slate-200" />
+      </div>
+    );
+  }
+
+  if (isError || !venue) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+        <h1 className="font-display text-3xl font-bold text-gallery-ink">Venue not found</h1>
+        <p className="mt-2 text-sm text-gallery-muted">
+          This venue may have been removed or the URL is incorrect.
+        </p>
+        <Link
+          href="/venues"
+          className="mt-6 inline-block rounded-full bg-gallery-ink px-5 py-2.5 text-sm font-semibold text-white"
+        >
+          Back to Venues
+        </Link>
+      </div>
+    );
+  }
+
+  const activeShows = tab === "upcoming" ? venue.upcoming_shows : venue.past_shows;
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <Link href="/venues" className="text-sm font-medium text-gallery-faint hover:text-gallery-ink">
+        ← All Venues
+      </Link>
+
+      <div className="mt-6 grid gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-6">
+          <div className="overflow-hidden rounded-2xl bg-gallery-subtle">
+            <FallbackImage
+              src={venue.image_link}
+              alt={venue.name}
+              kind="venue"
+              className="aspect-[4/3] w-full"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-center lg:col-span-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-sm font-medium text-gallery-muted">
+              {venue.city}, {venue.state}
+            </span>
+            {venue.seeking_talent && (
+              <span className="border border-gallery-ink bg-gallery-ink px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                Seeking Talent
+              </span>
+            )}
+          </div>
+
+          <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-gallery-ink">
+            {venue.name}
+          </h1>
+
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {venue.genres.map((genre) => (
+              <span
+                key={genre}
+                className="rounded-md bg-gallery-subtle px-2.5 py-1 text-xs font-medium text-gallery-muted"
+              >
+                {genre}
+              </span>
+            ))}
+          </div>
+
+          <dl className="mt-6 divide-y divide-gallery-border border-y border-gallery-border text-sm">
+            <div className="flex justify-between gap-4 py-3">
+              <dt className="text-gallery-faint">Address</dt>
+              <dd className="text-right font-medium text-gallery-ink">
+                {venue.address}, {venue.city}, {venue.state}
+              </dd>
+            </div>
+            {venue.phone && (
+              <div className="flex justify-between gap-4 py-3">
+                <dt className="text-gallery-faint">Phone</dt>
+                <dd className="font-medium text-gallery-ink">{venue.phone}</dd>
+              </div>
+            )}
+            {venue.website_link && (
+              <div className="flex justify-between gap-4 py-3">
+                <dt className="text-gallery-faint">Website</dt>
+                <dd className="truncate">
+                  <a
+                    href={venue.website_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-gallery-accent hover:underline"
+                  >
+                    {venue.website_link}
+                  </a>
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          {venue.seeking_talent && venue.seeking_description && (
+            <div className="mt-5 rounded-xl bg-gallery-accentSoft px-4 py-3.5">
+              <p className="text-xs font-semibold text-gallery-accent">Booking Note</p>
+              <p className="mt-1 text-sm leading-relaxed text-gallery-ink">
+                {venue.seeking_description}
+              </p>
+            </div>
+          )}
+
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link
+              href={`/shows/new?venueId=${venue.id}`}
+              className="rounded-full bg-gallery-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-gallery-accentHover"
+            >
+              Book a Show Here
+            </Link>
+
+            {canManage && (
+              <>
+                <Link
+                  href={`/venues/${venue.id}/edit`}
+                  className="rounded-full border border-gallery-border bg-white px-4 py-2.5 text-sm font-medium text-gallery-ink transition hover:bg-gallery-subtle"
+                >
+                  Edit Venue
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setConfirmOpen(true)}
+                  className="rounded-full border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700 transition hover:bg-red-600 hover:text-white"
+                >
+                  Delete
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Shows section */}
+      <section className="mt-16">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gallery-border pb-4">
+          <div className="flex gap-2" role="tablist" aria-label="Venue shows">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "upcoming"}
+              onClick={() => setTab("upcoming")}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                tab === "upcoming"
+                  ? "bg-gallery-ink text-white"
+                  : "bg-white text-gallery-muted hover:text-gallery-ink"
+              }`}
+            >
+              Upcoming ({venue.upcoming_shows_count})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "past"}
+              onClick={() => setTab("past")}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                tab === "past"
+                  ? "bg-gallery-ink text-white"
+                  : "bg-white text-gallery-muted hover:text-gallery-ink"
+              }`}
+            >
+              Past ({venue.past_shows_count})
+            </button>
+          </div>
+        </div>
+
+        {activeShows.length === 0 ? (
+          <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-gallery-faint">
+            No {tab} shows scheduled for {venue.name} yet.
+          </div>
+        ) : (
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {activeShows.map((show) => (
+              <Link
+                key={show.id}
+                href={`/artists/${show.artist_id}`}
+                className="group overflow-hidden rounded-2xl border border-gallery-border bg-white transition hover:border-slate-300 hover:shadow-md"
+              >
+                <FallbackImage
+                  src={show.artist_image_link}
+                  alt={show.artist_name}
+                  kind="artist"
+                  className="aspect-[16/10] w-full"
+                />
+                <div className="p-4">
+                  <p className="text-xs font-semibold text-gallery-accent">
+                    {formatShowDate(show.start_time)}
+                  </p>
+                  <h3 className="mt-1 font-display text-lg font-bold text-gallery-ink group-hover:text-gallery-accent">
+                    {show.artist_name}
+                  </h3>
+                  {show.notes && (
+                    <p className="mt-1.5 line-clamp-2 text-xs text-gallery-faint">{show.notes}</p>
+                  )}
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title={`Delete ${venue.name}?`}
+        description="This permanently removes the venue and all of its scheduled shows. This action cannot be undone."
+        confirmLabel="Delete Venue"
+        isLoading={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmOpen(false)}
+      />
+    </div>
+  );
+}
