@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app.extensions import db
+from app.extensions import Base, db
 
 
 def utcnow() -> datetime:
@@ -15,7 +15,7 @@ def isoformat_utc(dt: datetime | None) -> str | None:
     return dt.replace(tzinfo=timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-class User(db.Model):
+class User(Base):
     __tablename__ = "users"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -48,7 +48,7 @@ class User(db.Model):
         return f"<User {self.id} {self.email}>"
 
 
-class Venue(db.Model):
+class Venue(Base):
     __tablename__ = "venues"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -104,7 +104,7 @@ class Venue(db.Model):
         return f"<Venue {self.id} {self.name}>"
 
 
-class Artist(db.Model):
+class Artist(Base):
     __tablename__ = "artists"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -158,7 +158,7 @@ class Artist(db.Model):
         return f"<Artist {self.id} {self.name}>"
 
 
-class Show(db.Model):
+class Show(Base):
     __tablename__ = "shows"
 
     id = db.Column(db.Integer, primary_key=True)
